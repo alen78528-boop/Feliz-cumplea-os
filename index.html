@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Cumpleaños, Sandra!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fff5f5, #fef3c7, #fdf2f8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Pantalla de Bienvenida (Botón Inicial) */
+        .pantalla-inicio {
+            position: absolute;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #fdf2f8, #fffdf5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        .btn-abrir {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: #fff;
+            background: linear-gradient(45deg, #db2777, #d97706);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(219, 39, 119, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .btn-abrir:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(219, 39, 119, 0.6);
+        }
+
+        .subtitulo-inicio {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: #db2777;
+            margin-bottom: 20px;
+        }
+
+        /* Contenedor del Pergamino */
+        .pergamino {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 650px;
+            background: rgba(255, 253, 245, 0.88);
+            backdrop-filter: blur(12px);
+            padding: 50px 40px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(219, 39, 119, 0.15);
+            border: 8px double #d97706;
+            outline: 2px solid rgba(217, 119, 6, 0.3);
+            outline-offset: -15px;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 1.5s ease 0.5s, transform 1.5s ease 0.5s;
+        }
+
+        /* Cuando se activa la carta */
+        .pergamino.activo {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .pergamino::before, .pergamino::after {
+            content: "✿";
+            position: absolute;
+            color: #d97706;
+            font-size: 1.6rem;
+            background: #fffdf5;
+            padding: 0 12px;
+        }
+        .pergamino::before { top: -17px; left: 50%; transform: translateX(-50%); }
+        .pergamino::after { bottom: -17px; left: 50%; transform: translateX(-50%); }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            color: #db2777;
+            font-size: 3.8rem;
+            margin-bottom: 25px;
+        }
+
+        .poema-txt {
+            font-family: 'Playfair Display', serif;
+            color: #374151;
+            font-size: 1.35rem;
+            line-height: 2.1;
+            font-style: italic;
+            min-height: 290px;
+            white-space: pre-line;
+        }
+
+        .nombre-resaltado {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: #b91c1c;
+            font-weight: bold;
+            font-style: normal;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.4rem;
+            background-color: #db2777;
+            margin-left: 3px;
+            animation: parpadeo 0.8s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes parpadeo {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="musicaFondo" src="Música.mp3" loop></audio>
+
+    <div class="pantalla-inicio" id="pantallaInicio">
+        <div class="subtitulo-inicio">Un detalle especial...</div>
+        <button class="btn-abrir" id="btnIniciar">Abrir Regalo 🎁</button>
+    </div>
+
+    <canvas id="lluviaCanvas"></canvas>
+
+    <div class="pergamino" id="cartaPergamino">
+        <h1>Para ti, Sandra</h1>
+        <div class="poema-txt" id="poema"></div>
+    </div>
+
+    <script>
+        const boton = document.getElementById('btnIniciar');
+        const pantalla = document.getElementById('pantallaInicio');
+        const carta = document.getElementById('cartaPergamino');
+        const musica = document.getElementById('musicaFondo');
+        const contenedorPoema = document.getElementById('poema');
+
+        const textoPoema = `En este día tan claro y radiante,
+el cielo te otorga un regalo elegante.
+De nombre Sandra, bella como flor,
+hoy sumas un año colmado de amor.
+
+Que una lluvia de pétalos baile a tu lado,
+celebrando la vida y lo que has logrado.
+Que pases un día feliz y especial,
+¡mientras este lienzo cobra vida real!`;
+
+        let index = 0;
+        let animacionIniciada = false;
+
+        // Evento al presionar el botón "Abrir"
+        boton.addEventListener('click', () => {
+            // 1. Ocultar pantalla de bienvenida
+            pantalla.style.opacity = '0';
+            pantalla.style.visibility = 'hidden';
+
+            // 2. Mostrar la carta con suavidad
+            carta.classList.add('activo');
+
+            // 3. Reproducir música.mp3
+            musica.play().catch(error => console.log("El navegador bloqueó el audio:", error));
+
+            // 4. Activar escritura y animación de fondo
+            animacionIniciada = true;
+            setTimeout(escribirPoema, 1000);
+            loop(); // Inicia la lluvia de flores
+        });
+
+        function escribirPoema() {
+            if (index < textoPoema.length) {
+                let textoActual = textoPoema.substring(0, index + 1);
+                textoActual = textoActual.replace("Sandra", "<span class='nombre-resaltado'>Sandra</span>");
+                
+                contenedorPoema.innerHTML = textoActual + '<span class="cursor"></span>';
+                index++;
+                
+                let actualChar = textoPoema[index - 1];
+                let velocidad = (actualChar === '\n' || actualChar === '¡') ? 500 : Math.random() * 35 + 35;
+                
+                setTimeout(escribirPoema, velocidad);
+            }
+        }
+
+        // ==========================================
+        // CANVAS: LLUVIA DE FLORES Y HOJAS
+        // ==========================================
+        const canvas = document.getElementById('lluviaCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function ajustarPantalla() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', ajustarPantalla);
+        ajustarPantalla();
+
+        const cantidadFlores = 40;
+        const floresArray = [];
+
+        class Flor {
+            constructor() { this.reset(); this.y = Math.random() * canvas.height; }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -20;
+                this.radio = Math.random() * 6 + 5;
+                this.velocidadY = Math.random() * 1.1 + 0.7;
+                this.velocidadX = Math.random() * 0.8 - 0.4;
+                this.angulo = Math.random() * Math.PI * 2;
+                this.rotacion = Math.random() * 0.02 - 0.01;
+                const colores = ['#f472b6', '#ec4899', '#fbcfe8', '#fef08a', '#fff5f5'];
+                this.color = colores[Math.floor(Math.random() * colores.length)];
+            }
+            actualizar() {
+                this.y += this.velocidadY;
+                this.x += this.velocidadX + Math.sin(this.y / 40) * 0.3;
+                this.angulo += this.rotacion;
+                if (this.y > canvas.height + 20) this.reset();
+            }
+            dibujar() {
+                ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angulo);
+                ctx.fillStyle = this.color; ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    ctx.rotate(Math.PI * 2 / 5);
+                    ctx.ellipse(0, -this.radio, this.radio / 1.7, this.radio, 0, 0, Math.PI * 2);
+                }
+                ctx.fill(); ctx.beginPath(); ctx.fillStyle = '#fde047';
+                ctx.arc(0, 0, this.radio / 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            }
+        }
+
+        const hojaReal = {
+            x: canvas.width / 2, y: -60, ancho: 42, alto: 20, velocidadY: 0.75, angulo: 0, tiempoOscilacion: 0, velocidadOscilacion: 0.018,
+            reset() {
+                this.x = Math.random() * (canvas.width - 160) + 80; this.y = -60;
+                this.velocidadY = Math.random() * 0.3 + 0.65; this.velocidadOscilacion = Math.random() * 0.01 + 0.012;
+            },
+            actualizar() {
+                this.y += this.velocidadY; this.tiempoOscilacion += this.velocidadOscilacion;
+                this.x += Math.sin(this.tiempoOscilacion) * 1.6; this.angulo = Math.sin(this.tiempoOscilacion) * 0.45;
+                if (this.y > canvas.height + 60) this.reset();
+            },
+            dibujar() {
+                ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angulo);
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.06)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 18;
+                let gradiente = ctx.createLinearGradient(-this.ancho/2, 0, this.ancho/2, 0);
+                gradiente.addColorStop(0, '#16a34a'); gradiente.addColorStop(0.6, '#4ade80'); gradiente.addColorStop(1, '#84cc16');
+                ctx.fillStyle = gradiente; ctx.beginPath(); ctx.moveTo(-this.ancho / 2, 0);
+                ctx.quadraticCurveTo(0, -this.alto, this.ancho / 2, 0); ctx.quadraticCurveTo(0, this.alto, -this.ancho / 2, 0); ctx.fill();
+                ctx.beginPath(); ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1;
+                ctx.moveTo(-this.ancho / 2, 0); ctx.lineTo(this.ancho / 2 - 4, 0); ctx.stroke(); ctx.restore();
+            }
+        };
+
+        for (let i = 0; i < cantidadFlores; i++) floresArray.push(new Flor());
+
+        function loop() {
+            if (!animacionIniciada) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            floresArray.forEach(flor => { flor.actualizar(); flor.dibujar(); });
+            hojaReal.actualizar(); hojaReal.dibujar();
+            requestAnimationFrame(loop);
+        }
+    </script>
+</body>
+</html>
